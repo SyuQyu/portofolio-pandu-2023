@@ -1,14 +1,13 @@
 'use client';
 
-import { useState, Suspense, ReactNode } from 'react';
+import { useState, useRef, Suspense, ReactNode } from 'react';
 import Image from 'next/image';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Environment, ContactShadows, Float, MeshDistortMaterial } from '@react-three/drei';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { KineticHeading } from '@/components/ui/KineticHeading';
 import { threeDPortfolio } from '@/contants/portofolio';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 
 // The ink tray. Four named inks, not a colour wheel — vermilion is the page's
 // own signal, the supports are borrowed from stillpage (moss) and hidden-places
@@ -37,12 +36,12 @@ const SHAPES: ShapeDef[] = [
 // No emissive term: a self-lit mesh is the "glow to fake depth" tell in 3D
 // form. Depth here comes from the spot key, the contact shadow and honest
 // metal roughness.
-const Showpiece = ({ shape, color }: { shape: ShapeDef; color: string }) => (
-    <Float speed={1.8} rotationIntensity={0.8} floatIntensity={0.8}>
+const Showpiece = ({ shape, color, reducedMotion }: { shape: ShapeDef; color: string; reducedMotion: boolean }) => (
+    <Float speed={reducedMotion ? 0 : 1.8} rotationIntensity={0.8} floatIntensity={0.8}>
         <mesh castShadow>
             {shape.geometry}
             {shape.distort ? (
-                <MeshDistortMaterial color={color} distort={0.45} speed={2.5} roughness={0.18} metalness={0.6} />
+                <MeshDistortMaterial color={color} distort={0.45} speed={reducedMotion ? 0 : 2.5} roughness={0.18} metalness={0.6} />
             ) : (
                 <meshStandardMaterial color={color} roughness={0.15} metalness={0.8} />
             )}
@@ -55,17 +54,19 @@ const LEAD = threeDPortfolio[10]; // Medieval Throne Room
 const GRID = threeDPortfolio.filter((_, i) => i !== 10);
 
 export const Gallery3D = () => {
+    const liveRef = useRef<HTMLDivElement>(null);
+    const liveVisible = useInView(liveRef, { margin: '100px' });
+    const liveSeen = useInView(liveRef, { once: true, margin: '100px' });
+    const reducedMotion = !!useReducedMotion();
     const [shapeIdx, setShapeIdx] = useState(0);
     const [ink, setInk] = useState(INKS[0]);
 
     return (
         <section id="playgroundSection" className="py-20 md:py-28 relative">
-            <KineticHeading text="Render" speed={26} />
             <div className="max-w-7xl mx-auto px-6 pt-12 md:pt-20">
                 <SectionHeading
                     title="3D & rendering"
-                    number="/ The art"
-                    subtitle="Environment studies modelled, lit and rendered in Blender, plus a live WebGL scene you can spin yourself."
+                    subtitle="Environment studies and real-time experiments."
                 />
 
                 {/* The live render — proof the 3D is real, not a video */}
@@ -86,18 +87,18 @@ export const Gallery3D = () => {
                         </span>
                     </div>
 
-                    <div className="relative h-[460px] w-full md:h-[560px]">
-                        <Canvas shadows camera={{ position: [0, 1.5, 7], fov: 45 }} gl={{ antialias: true, alpha: true }} dpr={[1, 2]}>
+                    <div ref={liveRef} className="relative h-[460px] w-full md:h-[560px]">
+                        {liveSeen && <Canvas frameloop={!liveVisible ? 'never' : reducedMotion ? 'demand' : 'always'} shadows camera={{ position: [0, 1.5, 7], fov: 45 }} gl={{ antialias: true, alpha: true }} dpr={[1, 1.5]}>
                             <Suspense fallback={null}>
                                 <ambientLight intensity={0.35} />
                                 <spotLight position={[6, 8, 4]} angle={0.4} penumbra={1} intensity={1.4} castShadow />
                                 <pointLight position={[-6, -2, -4]} intensity={0.7} color={ink.hex} />
-                                <Showpiece shape={SHAPES[shapeIdx]} color={ink.hex} />
+                                <Showpiece shape={SHAPES[shapeIdx]} color={ink.hex} reducedMotion={reducedMotion} />
                                 <ContactShadows position={[0, -2.2, 0]} opacity={0.5} scale={12} blur={2.5} far={4} />
                                 <Environment preset="city" />
-                                <OrbitControls autoRotate autoRotateSpeed={1.2} enablePan={false} minDistance={4} maxDistance={12} />
+                                <OrbitControls autoRotate={!reducedMotion} autoRotateSpeed={1.2} enablePan={false} minDistance={4} maxDistance={12} />
                             </Suspense>
-                        </Canvas>
+                        </Canvas>}
 
                         {/* On its own solid chip, not floating over the canvas.
                             The showpiece orbits and can drift behind this corner,

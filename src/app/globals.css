@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 @theme {
   /* Fonts — mapped to the next/font variables loaded in layout.tsx */

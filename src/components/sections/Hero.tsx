@@ -1,134 +1,89 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { GradientButton } from '@/components/ui/GradientButton';
-import { Magnetic } from '@/components/ui/Magnetic';
+/* THESIS: One screen is one composition: identity, short statement, immersive art.
+ * WORLD: Lavender paper, graphite, cobalt; lacquered volumetric connectors.
+ * STORY: A creative developer whose medium is web, 3D and playable worlds.
+ * FIRST VIEWPORT: At 1440px, the 36px statement begins at x403/y50; the stage
+ * begins at y200, spans 90vw, and ends 50px above the fold. No demo-control row.
+ * FORM: Owner-requested closer Lusion staging, independently authored geometry,
+ * explicit pointer input, spatial spring response and a large scroll sequence.
+ */
+import { useCallback, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
+import { motion, useInView, useReducedMotion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { scrollToSection } from '@/components/SmoothScroll';
+import type { SculptureInput } from './HeroScene';
+import { TypingTitle } from '@/components/ui/TypingTitle';
 
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
-
-const META: [string, string][] = [
-    ['This is', "Pandu's portfolio"],
-    ['Role', 'Developer & 3D Artist'],
-    ['Located', 'Indonesia'],
-    ['Available', '2026 · open to work'],
-];
-
-const NAME = ['Pandu', 'Utomo'];
-
-// staggered container for the whole hero
-const stage = {
-    hidden: {},
-    show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
-};
-// masked slide-up for the name words
-const word = {
-    hidden: { y: '115%' },
-    show: { y: 0, transition: { duration: 1, ease: EASE_OUT_EXPO } },
-};
-// soft blur-fade-up for supporting elements
-const rise = {
-    hidden: { opacity: 0, y: 26, filter: 'blur(6px)' },
-    show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: EASE_OUT_EXPO } },
-};
-const fadeItem = {
-    hidden: { opacity: 0, y: 12 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' as const } },
-};
+const HeroScene = dynamic(() => import('./HeroScene'), { ssr: false });
+const TITLE = ['I build web experiences,', '3D worlds and games', 'that bring ideas to life.'];
 
 export const Hero = () => {
+    const [sceneReady, setSceneReady] = useState(false);
+    const [sceneFailed, setSceneFailed] = useState(false);
+    const [impulse, setImpulse] = useState(0);
+    const root = useRef<HTMLElement>(null);
+    const stage = useRef<HTMLDivElement>(null);
+    const scroll = useRef(0);
+    const input = useRef<SculptureInput>({ x: 0, y: 0, active: false, pressed: false, dragX: 0, dragY: 0 });
+    const { scrollYProgress } = useScroll({ target: root, offset: ['start start', 'end start'] });
+    useMotionValueEvent(scrollYProgress, 'change', value => { scroll.current = value; });
+    const stageScale = useTransform(scrollYProgress, [0, .6], [1, 1.035]);
+    const titleY = useTransform(scrollYProgress, [0, .5], [0, -32]);
+    const visible = useInView(stage, { margin: '100px' });
+    const reduce = useReducedMotion();
+    const ready = useCallback(() => setSceneReady(true), []);
+    const failed = useCallback(() => { setSceneReady(false); setSceneFailed(true); }, []);
+    const updatePointer = (event: React.PointerEvent<HTMLDivElement>) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+        const y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+        if (input.current.pressed) {
+            input.current.dragX += (x - input.current.x) * .75;
+            input.current.dragY -= (y - input.current.y) * .5;
+        }
+        input.current.x = x; input.current.y = y; input.current.active = true;
+    };
+    const discover = (event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); scrollToSection('#portofolioSection'); };
+
     return (
-        <section
-            id="homeSection"
-            className="relative w-full min-h-screen flex items-center px-6 pt-32 pb-20 md:pt-36"
-        >
-            <motion.div
-                className="w-full max-w-7xl mx-auto"
-                variants={stage}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: false, amount: 0.2 }}
-            >
-                {/* Metadata label row */}
-                <motion.dl
-                    className="mb-14 flex flex-wrap gap-x-10 gap-y-5 border-b border-[var(--line)] pb-8"
-                    variants={fadeItem}
-                >
-                    {META.map(([label, value]) => (
-                        <div key={label}>
-                            <dt className="font-mono text-label-xs uppercase tracking-[0.22em] text-[var(--foreground-muted)]">
-                                {label}
-                            </dt>
-                            <dd className="mt-1.5 font-mono text-label-md uppercase tracking-[0.08em] text-[var(--foreground)]">
-                                {value}
-                            </dd>
-                        </div>
-                    ))}
-                </motion.dl>
-
-                {/* Name — the headline */}
-                <h1
-                    className="font-display font-black uppercase leading-[0.86] tracking-[-0.035em] text-[var(--foreground)]"
-                    style={{ fontSize: 'clamp(2.75rem, 11vw, 7rem)' }}
-                >
-                    {NAME.map((w, i) => (
-                        <span key={w} className="block overflow-hidden pb-[0.05em] -mb-[0.05em] md:inline-block md:pr-[0.18em]">
-                            <motion.span variants={word} className="block md:inline-block">
-                                {w}
-                                {i === NAME.length - 1 && <span className="text-[var(--signal)]">.</span>}
-                            </motion.span>
-                        </span>
-                    ))}
-                </h1>
-
-                {/* Role line */}
-                <motion.p
-                    variants={rise}
-                    className="mt-6 font-display font-medium uppercase tracking-tight text-[var(--foreground-secondary)]"
-                    style={{ fontSize: 'clamp(1.05rem, 2.4vw, 1.6rem)' }}
-                >
-                    Full-Stack Developer &amp; 3D Artist
-                </motion.p>
-
-                {/* Intro under a rule */}
-                <motion.div variants={rise} className="mt-10 max-w-2xl border-t border-[var(--line)] pt-7">
-                    <p className="text-base md:text-lg leading-relaxed text-[var(--foreground-secondary)]">
-                        I build production web apps with React and Next.js, and the rendered 3D
-                        environments that make them impossible to forget. Engineering rigor with a
-                        renderer&apos;s eye.
-                    </p>
-                </motion.div>
-
-                {/* One clear action + a quiet secondary */}
-                <motion.div variants={rise} className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
-                    <Magnetic>
-                        <GradientButton onClick={() => scrollToSection('#portofolioSection')}>
-                            View selected work
-                        </GradientButton>
-                    </Magnetic>
-                    <button
-                        onClick={() => scrollToSection('#contactSection')}
-                        className="signal-link font-mono text-label-md uppercase tracking-[0.18em]"
-                    >
-                        or get in touch
-                    </button>
-                </motion.div>
-
-                {/* Scroll cue */}
-                <motion.div
-                    variants={fadeItem}
-                    className="mt-16 flex items-center gap-3 font-mono text-label-xs uppercase tracking-[0.25em] text-[var(--foreground-muted)]"
-                >
-                    <motion.span
-                        aria-hidden
-                        animate={{ y: [0, 6, 0] }}
-                        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                    >
-                        ↓
-                    </motion.span>
-                    Scroll to explore
-                </motion.div>
+        <section ref={root} id="homeSection" className="studio-opening" aria-label="Pandu Utomo portfolio">
+            <motion.div className="studio-intro" style={reduce ? undefined : { y: titleY }}>
+                <TypingTitle lines={TITLE} />
             </motion.div>
+
+            <motion.div ref={stage} data-scene-ready={sceneReady || sceneFailed} style={reduce ? undefined : { scale: stageScale }} className="studio-stage"
+                onPointerMove={updatePointer}
+                onPointerDown={event => { updatePointer(event); input.current.pressed = true; }}
+                onPointerUp={() => { input.current.pressed = false; }}
+                onPointerCancel={() => { input.current.pressed = false; input.current.active = false; }}
+                onPointerLeave={() => { input.current.active = false; input.current.pressed = false; }}>
+                {!sceneReady && <Image src="/image/featured/corridor.webp" alt="Architectural corridor, modelled and rendered by Pandu Utomo."
+                    fill priority sizes="90vw" className="object-cover" />}
+                {!sceneFailed && <HeroScene active={visible} reducedMotion={!!reduce} onReady={ready} onFailure={failed} impulse={impulse} scroll={scroll} input={input} />}
+            </motion.div>
+
+            <div className="studio-stage-footer">
+                <button type="button" className="studio-registration" aria-label={sceneFailed ? 'Retry interactive sculpture' : 'Rearrange sculpture'} title="Rearrange sculpture"
+                    onClick={() => { if (sceneFailed) { setSceneFailed(false); setSceneReady(false); } else setImpulse(value => value + 1); }}>+</button>
+                <span className="studio-registration" aria-hidden="true">+</span>
+                <a href="#portofolioSection" onClick={discover}>Scroll to explore</a>
+                <span className="studio-registration" aria-hidden="true">+</span>
+                <span className="studio-registration" aria-hidden="true">+</span>
+            </div>
+
+            <div className="studio-manifesto">
+                <h2 aria-label="Ideas made tangible. Worlds brought to life.">
+                    {['Ideas made tangible.', 'Worlds brought to life.'].map((line, index) => <span className="studio-title-mask" key={line} aria-hidden="true">
+                        <motion.span initial={{ y: reduce ? 0 : '85%', opacity: .5 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: .2 }}
+                            transition={{ duration: 1.1, delay: index * .13, ease: [.16, 1, .3, 1] }}>{line}</motion.span>
+                    </span>)}
+                </h2>
+                <div className="studio-manifesto-bottom"><p>From a working product to a world you can step into.<br />Code, 3D and play — made to work together.</p>
+                    <a href="#portofolioSection" onClick={discover}>Explore selected work <span aria-hidden="true">↗︎</span></a>
+                </div>
+            </div>
         </section>
     );
 };

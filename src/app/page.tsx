@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { Hero } from '@/components/sections/Hero';
-import { Marquee } from '@/components/ui/Marquee';
+import { RobloxWorlds } from '@/components/sections/RobloxWorlds';
 
 const About = dynamic(() => import('@/components/sections/About').then(mod => mod.About), {
   loading: () => <div className="min-h-[400px] flex justify-center items-center text-[var(--foreground-muted)] font-mono text-xs uppercase tracking-[0.2em]">Loading About...</div>,
@@ -33,12 +33,12 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Marquee />
       <div className='flex flex-col w-full'>
+        <Projects />
+        <RobloxWorlds />
+        <Gallery3D />
         <About />
         <Experience />
-        <Projects />
-        <Gallery3D />
         <Contact />
       </div>
     </>

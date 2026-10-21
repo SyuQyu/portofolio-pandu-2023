@@ -1,125 +1,75 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { cn } from '@/lib/utils';
-import { GradientButton } from '@/components/ui/GradientButton';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { scrollToSection as smoothScrollTo } from '@/components/SmoothScroll';
+import { scrollToSection } from '@/components/SmoothScroll';
 
-const NAV_ITEMS = [
-    { name: 'About', href: '#aboutMeSection' },
+const ITEMS = [
+    { name: 'Selected work', href: '#portofolioSection' },
+    { name: 'Roblox worlds', href: '#robloxSection' },
+    { name: '3D & rendering', href: '#playgroundSection' },
+    { name: 'About me', href: '#aboutMeSection' },
     { name: 'Experience', href: '#experienceSection' },
-    { name: 'Work', href: '#portofolioSection' },
-    { name: '3D', href: '#playgroundSection' },
     { name: 'Contact', href: '#contactSection' },
 ];
 
 export const Navigation = () => {
+    const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
+    const header = useRef<HTMLElement>(null);
+    const toggle = useRef<HTMLButtonElement>(null);
+    const reduce = useReducedMotion();
     useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 40);
-        handleScroll();
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
+        const update = () => setScrolled(window.scrollY > (window.innerWidth <= 760 ? 24 : 160));
+        update(); window.addEventListener('scroll', update, { passive: true });
+        return () => window.removeEventListener('scroll', update);
     }, []);
-
-    const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-        e.preventDefault();
-        smoothScrollTo(href);
-        setMobileMenuOpen(false);
+    useEffect(() => {
+        if (!open) return;
+        const overflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const lenis = (window as any).lenis;
+        lenis?.stop();
+        const keydown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') { setOpen(false); toggle.current?.focus(); }
+            if (event.key !== 'Tab') return;
+            const controls = Array.from(header.current?.querySelectorAll<HTMLElement>('a,button') || []).filter(el => el.getClientRects().length > 0);
+            const first = controls[0], last = controls[controls.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+        };
+        window.addEventListener('keydown', keydown);
+        return () => { document.body.style.overflow = overflow; lenis?.start(); window.removeEventListener('keydown', keydown); };
+    }, [open]);
+    const go = (event: React.MouseEvent<HTMLAnchorElement>, target: string) => {
+        event.preventDefault(); setOpen(false);
+        if (open) toggle.current?.focus({ preventScroll: true });
+        (window as any).lenis?.start();
+        requestAnimationFrame(() => scrollToSection(target));
     };
-
     return (
-        <>
-            <motion.nav
-                className={cn(
-                    'fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,padding] duration-300',
-                    scrolled
-                        ? 'border-[var(--line)] bg-[var(--background)]/85 backdrop-blur-xl py-3'
-                        : 'border-transparent bg-transparent py-5'
-                )}
-                initial={{ y: -100 }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.7, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            >
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-                    <a
-                        href="#homeSection"
-                        onClick={(e) => go(e, '#homeSection')}
-                        className="group flex items-baseline gap-2 font-display text-lg font-black uppercase tracking-tight text-[var(--foreground)]"
-                    >
-                        Pandu Utomo
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--signal)] transition-transform group-hover:scale-150" />
-                    </a>
-
-                    {/* Desktop */}
-                    <div className="hidden items-center gap-8 md:flex">
-                        {NAV_ITEMS.map((item) => (
-                            <a
-                                key={item.name}
-                                href={item.href}
-                                onClick={(e) => go(e, item.href)}
-                                className="group relative font-mono text-label-md uppercase tracking-[0.18em] text-[var(--foreground-secondary)] transition-colors hover:text-[var(--foreground)]"
-                            >
-                                {item.name}
-                                <span className="absolute -bottom-1 left-0 h-px w-0 bg-[var(--signal)] transition-[width] duration-300 group-hover:w-full" />
-                            </a>
-                        ))}
-                        <ThemeToggle />
-                        <GradientButton variant="outline" className="px-5 py-2.5" onClick={() => window.open('/resume.pdf', '_blank')}>
-                            Resume
-                        </GradientButton>
-                    </div>
-
-                    {/* Mobile toggle */}
-                    <div className="flex items-center gap-3 md:hidden">
-                        <ThemeToggle />
-                        <button
-                            className="flex h-10 w-10 items-center justify-center rounded-[3px] border border-[var(--line)] text-[var(--foreground)]"
-                            onClick={() => setMobileMenuOpen((o) => !o)}
-                            aria-label="Toggle menu"
-                        >
-                            <div className="flex h-4 w-5 flex-col justify-between">
-                                <span className={cn('h-0.5 w-full bg-current transition-transform duration-300', mobileMenuOpen && 'translate-y-[7px] rotate-45')} />
-                                <span className={cn('h-0.5 w-full bg-current transition-opacity duration-300', mobileMenuOpen && 'opacity-0')} />
-                                <span className={cn('h-0.5 w-full bg-current transition-transform duration-300', mobileMenuOpen && '-translate-y-[7px] -rotate-45')} />
-                            </div>
-                        </button>
-                    </div>
+        <header ref={header} className="studio-header" data-scrolled={scrolled} data-open={open} role={open ? 'dialog' : undefined} aria-modal={open ? true : undefined} aria-label={open ? 'Portfolio menu' : undefined}>
+            <nav className="studio-nav" aria-label="Main navigation">
+                <a className="studio-wordmark" href="#homeSection" onClick={e => go(e, '#homeSection')}>Pandu Utomo</a>
+                <div className="studio-nav-actions">
+                    <ThemeToggle />
+                    <a className="studio-contact-pill" href="#contactSection" onClick={e => go(e, '#contactSection')}>Let&apos;s talk <span aria-hidden="true">•</span></a>
+                    <button ref={toggle} type="button" className="studio-menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="studio-mobile-menu" onClick={() => setOpen(!open)}>
+                        {open ? 'Close' : 'Menu'} <span aria-hidden="true">{open ? '−' : '••'}</span>
+                    </button>
                 </div>
-            </motion.nav>
-
-            <AnimatePresence>
-                {mobileMenuOpen && (
-                    <motion.div
-                        className="fixed inset-0 z-40 flex flex-col justify-center gap-2 bg-[var(--background)] px-8 md:hidden"
-                        initial={{ opacity: 0, y: '-100%' }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: '-100%' }}
-                        transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-                    >
-                        {NAV_ITEMS.map((item, i) => (
-                            <motion.a
-                                key={item.name}
-                                href={item.href}
-                                onClick={(e) => go(e, item.href)}
-                                className="border-b border-[var(--line)] py-4 font-display text-4xl font-black uppercase tracking-tight text-[var(--foreground)]"
-                                initial={{ opacity: 0, x: -24 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.06 * i }}
-                            >
-                                {item.name}
-                            </motion.a>
-                        ))}
-                        <GradientButton className="mt-8 self-start" onClick={() => window.open('/resume.pdf', '_blank')}>
-                            Download Resume
-                        </GradientButton>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </>
+            </nav>
+            <AnimatePresence>{open && <motion.div id="studio-mobile-menu" className="studio-mobile-menu" data-lenis-prevent
+                initial={reduce ? { opacity: 0 } : { clipPath: 'circle(0% at 94% 6%)' }}
+                animate={reduce ? { opacity: 1 } : { clipPath: 'circle(150% at 94% 6%)' }}
+                exit={reduce ? { opacity: 0 } : { clipPath: 'circle(0% at 94% 6%)' }} transition={{ duration: reduce ? .1 : .75, ease: [.76, 0, .24, 1] }}>
+                <nav className="studio-menu-links" aria-label="Portfolio sections">{ITEMS.map((item, index) => <motion.a key={item.href} href={item.href} onClick={e => go(e, item.href)}
+                    initial={{ opacity: 0, y: reduce ? 0 : 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : .15 + index * .05, duration: .55 }}>
+                    {item.name}<span aria-hidden="true">↗︎</span>
+                </motion.a>)}</nav>
+                <div className="studio-menu-note"><p>Have something in mind?</p><a href="mailto:pandu.utomo.2002@gmail.com">Let&apos;s make it happen ↗︎</a></div>
+            </motion.div>}</AnimatePresence>
+        </header>
     );
 };

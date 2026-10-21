@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { SectionHeading } from '@/components/ui/SectionHeading';
+import { motion, useScroll, useTransform, useReducedMotion, useMotionValue, useSpring } from 'framer-motion';
 import { ProjectModal } from '@/components/ui/ProjectModal';
 import { staggerParent, staggerChild, EASE } from '@/lib/motion';
 import { catalogueProjects, type Project } from '@/contants/projectCuration';
@@ -20,8 +19,24 @@ const summaryOf = (p: Project) => {
 // One shipped site. The screenshot IS the evidence, so nothing is laid over it
 // and nothing is cropped away by a cell that fights its aspect: every capture
 // is 16:10, and the plate is 16:10.
-const WorkPlate = ({ project, onOpen, lead = false }: { project: Project; onOpen: () => void; lead?: boolean }) => (
+const WorkPlate = ({ project, onOpen, lead = false }: { project: Project; onOpen: () => void; lead?: boolean }) => {
+    const plate = useRef<HTMLButtonElement>(null);
+    const reduced = useReducedMotion();
+    const [hovered, setHovered] = useState(false);
+    const cursorX = useMotionValue(0);
+    const cursorY = useMotionValue(0);
+    const followX = useSpring(cursorX, { stiffness: 180, damping: 24 });
+    const followY = useSpring(cursorY, { stiffness: 180, damping: 24 });
+    const { scrollYProgress } = useScroll({ target: plate, offset: ['start end', 'end start'] });
+    const drift = useTransform(scrollYProgress, [0, 1], [22, -22]);
+    return (
     <motion.button
+        ref={plate}
+        style={reduced ? undefined : { y: drift }}
+        initial={{ opacity: 0.65 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: .7 }}
         type="button"
         onClick={onOpen}
         variants={staggerChild}
@@ -30,6 +45,12 @@ const WorkPlate = ({ project, onOpen, lead = false }: { project: Project; onOpen
     >
         <motion.div
             className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] border border-[var(--line)] bg-[var(--plate)] transition-colors group-hover:border-[var(--foreground)] group-focus-visible:border-[var(--signal)]"
+            onPointerMove={event => {
+                const bounds = event.currentTarget.getBoundingClientRect();
+                cursorX.set(event.clientX - bounds.left); cursorY.set(event.clientY - bounds.top);
+                if (event.pointerType === 'mouse') setHovered(true);
+            }}
+            onPointerLeave={() => setHovered(false)}
             variants={{ rest: { y: 0 }, hover: { y: -5 } }}
             initial="rest"
             transition={{ duration: 0.5, ease: EASE }}
@@ -48,6 +69,10 @@ const WorkPlate = ({ project, onOpen, lead = false }: { project: Project; onOpen
                     className="object-cover object-top"
                 />
             </motion.div>
+            <motion.span aria-hidden="true" className="work-view-cursor"
+                style={{ x: reduced ? cursorX : followX, y: reduced ? cursorY : followY, translateX: '-50%', translateY: '-50%' }}
+                initial={{ scale: 0, opacity: 0 }} animate={{ scale: hovered ? 1 : 0, opacity: hovered ? 1 : 0 }}
+                transition={{ duration: reduced ? 0 : .25 }}>View<br />project ↗︎</motion.span>
         </motion.div>
 
         {/* Caption sits on the paper below the plate, never over the capture. */}
@@ -98,40 +123,33 @@ const WorkPlate = ({ project, onOpen, lead = false }: { project: Project; onOpen
             </span>
         </div>
     </motion.button>
-);
+    );
+};
 
 export const Projects = () => {
     const [selected, setSelected] = useState<Project | null>(null);
     const [showAll, setShowAll] = useState(false);
 
-    const [lead, ...others] = selectedWork;
+    const featured = selectedWork.slice(0, 4);
+    const remaining = selectedWork.slice(4);
     const rest = catalogueProjects;
     const visible = showAll ? rest : rest.slice(0, 12);
 
     return (
-        <section id="portofolioSection" className="relative py-24 md:py-32 px-6">
+        <section id="portofolioSection" className="studio-projects">
             <div className="mx-auto max-w-7xl">
-                <SectionHeading
-                    title="Selected work"
-                    number="/ Shipped"
-                    subtitle="Client systems and company sites running in production. Every plate is a capture of the live build — open any for the detail."
-                />
-
-                <motion.div
-                    className="flex flex-col gap-14 md:gap-20"
-                    variants={staggerParent(0.08)}
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: false, amount: 0.08 }}
-                >
-                    <WorkPlate project={lead} lead onOpen={() => setSelected(lead)} />
-
-                    <div className="grid grid-cols-1 gap-14 md:grid-cols-2 md:gap-x-10 md:gap-y-16">
-                        {others.map((p) => (
-                            <WorkPlate key={p.id} project={p} onOpen={() => setSelected(p)} />
-                        ))}
+                <div className="studio-section-intro">
+                    <h2>Selected work<span className="text-[var(--signal)]">.</span></h2>
+                    <p>Real products, built for the people who use them.</p>
+                </div>
+                <div className="studio-project-grid">
+                    {featured.map(p => <WorkPlate key={p.id} project={p} onOpen={() => setSelected(p)} />)}
+                </div>
+                <details className="studio-project-archive">
+                    <summary>More projects &amp; source code</summary>
+                    <div className="studio-project-grid">
+                        {remaining.map(p => <WorkPlate key={p.id} project={p} onOpen={() => setSelected(p)} />)}
                     </div>
-                </motion.div>
 
                 {/* The GitHub side: everything else, as a plain index. */}
                 <div className="mt-24 md:mt-32">
@@ -182,6 +200,7 @@ export const Projects = () => {
                         </button>
                     )}
                 </div>
+                </details>
             </div>
 
             <ProjectModal project={selected} onClose={() => setSelected(null)} />

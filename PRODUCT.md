@@ -19,9 +19,7 @@ A personal portfolio for **Pandu Utomo — Full-Stack Developer & 3D Artist**. I
 
 ## Brand Personality
 
-**Composed · printed · technically precise.** A creative technologist who builds immersive things and sweats the details. The voice is confident and spare — mono micro-labels, honest counts, plain claims — laid on paper around work that speaks for itself. It should feel like opening a studio monograph, not reading a résumé: the renders get room, the type holds still, and the one live WebGL frame earns its place by being real. Emotional goal: a held breath, then trust. Never gimmicky; the spectacle has to be backed by substance.
-
-> Superseded 2026-09-03: this used to read "bold · cinematic" and describe a *control room* built around a glowing core. The site is now a studio monograph on plaster paper — see `DESIGN.md`, which is authoritative for anything visual.
+**Precise · spatial · expressive.** A creative technologist who builds software and 3D worlds. The portfolio should prove that combination through a responsive interactive scene, concise personal copy, and real shipped projects. The owner selected Lusion as the primary design reference on 2026-10-21, combined with Dennis Snellenberg's personal clarity and Bruno Simon's direct demonstration of 3D. See DESIGN.md for the implemented visual direction.
 
 ## Anti-references
 

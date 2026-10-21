@@ -5,6 +5,7 @@ import { FaGithub, FaWhatsapp, FaEnvelope, FaLinkedin } from 'react-icons/fa';
 
 const NAV = [
     { name: 'Work', href: '#portofolioSection' },
+    { name: 'Roblox', href: '#robloxSection' },
     { name: '3D', href: '#playgroundSection' },
     { name: 'About', href: '#aboutMeSection' },
     { name: 'Contact', href: '#contactSection' },

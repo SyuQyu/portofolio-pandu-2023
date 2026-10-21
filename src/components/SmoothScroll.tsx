@@ -17,6 +17,8 @@ export const SmoothScroll = ({ children }: { children: ReactNode }) => {
 
         const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
         (window as any).lenis = lenis;
+        // Child effects can mount the loading overlay before Lenis exists.
+        if (document.getElementById('portfolio-content')?.inert) lenis.stop();
 
         let raf: number;
         const loop = (time: number) => {

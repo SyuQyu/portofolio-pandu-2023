@@ -4,6 +4,7 @@ import { ARCHIVO, POPPINS, ROBOTO_MONO } from '@/contants/fonts';
 import DefaultLayout from '@/components/defaultLayout';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import './globals.css';
+import './studio.css';
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),

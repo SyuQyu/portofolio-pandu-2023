@@ -1,5 +1,13 @@
 # Asset provenance
 
+## Opening exhibition derivatives — 2026-10-21
+
+`image/featured/corridor.webp` and `image/featured/s15.webp` are resized WebP
+derivatives of Pandu Utomo's existing authored Blender renders in `image/3D/`.
+Encoded locally with Sharp at 1600px width and quality 85; original aspect ratios
+and compositions are preserved. No generated imagery or third-party assets.
+The source files contain no embedded C2PA manifest; these derivatives contain none.
+
 Every asset served from `public/` is recorded here: where it came from, what
 made it, and whether embedded Content Credentials (C2PA) survive in the file.
 
@@ -145,3 +153,28 @@ caption sits on the paper below each plate — no scrim, no gradient, no type
 over the capture. Third-party marks inside the frames (Komatsu, Scania, UD
 Trucks liveries in the MKB hero; the Pertamina-affiliated OILS logo) belong to
 the captured sites and appear here only as part of the record of work done.
+
+
+## Roblox experience covers — 2026-10-21
+
+Seven public experience covers retrieved from Roblox's Thumbnails API for the
+owner-supplied game URLs. These are experience covers, not owner-supplied gameplay
+screenshots, and are labelled accordingly in the UI. Original image authorship
+and creation tools are not independently verified. No imagery was generated for
+this change. Covers were re-encoded to WebP at quality 88 with Sharp, retaining
+the original composition and aspect ratio. Source C2PA was not assessed; the
+WebP derivatives carry no added Content Credentials.
+
+Source API: https://thumbnails.roblox.com/v1/games/multiget/thumbnails
+Names, genres and summaries: https://games.roblox.com/v1/games
+Builder and Developer / Scripter credits were supplied directly by Pandu.
+
+| Local asset | Universe ID | Original cover URL |
+| --- | --- | --- |
+| `image/roblox/anmu.webp` | 10766009412 | https://tr.rbxcdn.com/180DAY-979cedd943e4b2e5a03f97518ccfb4f9/768/432/Image/Png/noFilter |
+| `image/roblox/jam-malam.webp` | 9678972189 | https://tr.rbxcdn.com/180DAY-f7744b6b36f00eadf2f5bc93d56fd29c/768/432/Image/Png/noFilter |
+| `image/roblox/bentengan.webp` | 10118267898 | https://tr.rbxcdn.com/180DAY-eacdc8f3b63cdb9b745ad94738bb3843/768/432/Image/Png/noFilter |
+| `image/roblox/are-you-fine.webp` | 8735100804 | https://tr.rbxcdn.com/180DAY-d796272e7a17c5d16fbb2456bdb7e74e/768/432/Image/Png/noFilter |
+| `image/roblox/solova-hangout.webp` | 10771140962 | https://tr.rbxcdn.com/180DAY-f752ef272ec8c695caaca7705fdf31ff/768/432/Image/Png/noFilter |
+| `image/roblox/indo-talk.webp` | 9260098047 | https://tr.rbxcdn.com/180DAY-372a900e627b4f7a9fc56267fd65b8f0/768/432/Image/Png/noFilter |
+| `image/roblox/hideout-voice.webp` | 8567016697 | https://tr.rbxcdn.com/180DAY-f8b8727b18c4f098ba1e091bb8f5b002/768/432/Image/Png/noFilter |

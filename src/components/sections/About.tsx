@@ -56,20 +56,11 @@ export const About = () => {
                             same language.
                         </p>
 
-                        <div className="mt-8 space-y-5 text-[var(--foreground-secondary)] leading-relaxed [hyphens:auto] text-justify">
-                            <p>
-                                I run independent projects end to end and move just as easily inside a
-                                team. Most weeks that means React and Next.js on the front, Node and a
-                                real database behind it, and an eye trained on the details most people
-                                skim past: motion, type, the half-pixel that makes an interface feel
-                                deliberate.
-                            </p>
-                            <p>
-                                The 3D work isn&apos;t a hobby bolted on. It&apos;s where the instinct
-                                for light, depth and composition comes from, and it is the same instinct
-                                I bring back into the browser with WebGL and Three.js.
-                            </p>
-                        </div>
+                        <p className="mt-6 max-w-[65ch] text-sm leading-relaxed text-[var(--foreground-secondary)]">
+                            I build web applications with React, Next.js and Node.js, and create
+                            environments in Blender. From the database to the final render, I care
+                            about how things work and how they feel.
+                        </p>
 
                         {/* Facts */}
                         <dl className="mt-12 divide-y divide-[var(--line)] border-y border-[var(--line)]">

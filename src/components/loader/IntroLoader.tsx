@@ -1,83 +1,78 @@
 'use client';
 
-import { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion';
 
-// Signature ease from the reference site — slow build, sharp settle
-const EASE = [0.6, 0.01, -0.05, 0.95] as const;
+// Milestones represent the document, typography and the first rendered 3D frame.
+export const IntroLoader = () => {
+    const [active, setActive] = useState(true);
+    const [count, setCount] = useState(0);
+    const progress = useMotionValue(0);
+    const fill = useTransform(progress, [0, 100], [0, 1]);
 
-interface IntroLoaderProps {
-    onComplete: () => void;
-}
-
-// Cinematic intro: masked name reveal + growing line, then the whole
-// overlay slides up (exit) to unveil the page.
-export const IntroLoader = ({ onComplete }: IntroLoaderProps) => {
+    useEffect(() => progress.on('change', value => setCount(Math.round(value))), [progress]);
     useEffect(() => {
-        const t = setTimeout(onComplete, 2200);
-        // Let impatient visitors out immediately.
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' || e.key === 'Enter') onComplete();
+        if (!active) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setActive(false); return; }
+        const content = document.getElementById('portfolio-content');
+        const previousOverflow = document.body.style.overflow;
+        if (content) content.inert = true;
+        document.body.style.overflow = 'hidden';
+        (window as any).lenis?.stop();
+        const started = performance.now();
+        let fontsReady = false, sceneReady = false, disposed = false, finishing = false;
+        let reveal: ReturnType<typeof setTimeout> | undefined;
+        let completion: ReturnType<typeof setTimeout> | undefined;
+        let tween = animate(progress, 12, { duration: .35 });
+        const update = () => {
+            if (disposed || finishing) return;
+            if (fontsReady && sceneReady) {
+                finishing = true;
+                reveal = setTimeout(() => {
+                    tween.stop();
+                    tween = animate(progress, 100, { duration: .45, ease: [.16, 1, .3, 1] });
+                    completion = setTimeout(() => setActive(false), 550);
+                }, Math.max(0, 900 - (performance.now() - started)));
+            } else {
+                tween.stop();
+                tween = animate(progress, 12 + (fontsReady ? 23 : 0) + (sceneReady ? 65 : 0), { duration: .45 });
+            }
         };
-        window.addEventListener('keydown', onKey);
+        document.fonts.ready.then(() => { fontsReady = true; update(); });
+        const checkScene = () => {
+            if (document.querySelector('[data-scene-ready="true"]')) { sceneReady = true; update(); }
+        };
+        const observer = new MutationObserver(checkScene);
+        observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-scene-ready'] });
+        checkScene();
+        const fallback = setTimeout(() => setActive(false), 5000);
+        const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setActive(false); };
+        window.addEventListener('keydown', escape);
         return () => {
-            clearTimeout(t);
-            window.removeEventListener('keydown', onKey);
+            disposed = true; tween.stop(); observer.disconnect();
+            clearTimeout(fallback); clearTimeout(reveal); clearTimeout(completion);
+            window.removeEventListener('keydown', escape);
+            if (content) content.inert = false;
+            document.body.style.overflow = previousOverflow;
+            (window as any).lenis?.start();
         };
-    }, [onComplete]);
+    }, [active, progress]);
 
-    return (
-        <motion.div
-            className="fixed inset-0 z-[90] bg-[var(--background)] flex flex-col items-center justify-center cursor-pointer"
-            exit={{ y: '-100%' }}
-            transition={{ duration: 0.9, ease: EASE }}
-            onClick={onComplete}
-            role="button"
-            tabIndex={0}
-            aria-label="Skip intro"
-        >
-            <div className="overflow-hidden">
-                <motion.h1
-                    className="font-display text-5xl md:text-8xl font-black uppercase tracking-tight text-[var(--foreground)]"
-                    initial={{ y: '110%' }}
-                    animate={{ y: 0 }}
-                    transition={{ duration: 1, ease: EASE }}
-                >
-                    Pandu Utomo
-                </motion.h1>
+    return <>
+        <noscript><style>{'.portfolio-loader{display:none!important}'}</style></noscript>
+        <AnimatePresence onExitComplete={() => {
+            document.documentElement.dataset.introComplete = 'true';
+            window.dispatchEvent(new Event('portfolio:intro-complete'));
+        }}>{active && <motion.div className="portfolio-loader"
+            exit={{ clipPath: 'inset(0 0 100% 0 round 0 0 28px 28px)' }}
+            transition={{ duration: .8, ease: [.76, 0, .24, 1] }}>
+            <div className="portfolio-loader-top"><span>Pandu Utomo</span><button type="button" onClick={() => setActive(false)}>Skip intro <span aria-hidden="true">↗</span></button></div>
+            <div className="portfolio-loader-center" aria-hidden="true">
+                <span className="portfolio-loader-mark">p<span>u</span><i>•</i></span>
+                <div className="portfolio-loader-track"><motion.span style={{ scaleX: fill }} /></div>
+                <span className="portfolio-loader-caption">Code. Worlds. Play.</span>
             </div>
-
-            <motion.div
-                className="h-px w-64 md:w-[28rem] my-5 origin-left bg-[var(--signal)]"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 1.4, ease: EASE, delay: 0.3 }}
-            />
-
-            <div className="overflow-hidden">
-                <motion.p
-                    className="font-mono text-xs md:text-sm uppercase tracking-[0.35em] text-[var(--foreground-secondary)]"
-                    initial={{ y: '-110%' }}
-                    animate={{ y: 0 }}
-                    transition={{ duration: 0.8, ease: EASE, delay: 0.6 }}
-                >
-                    Full-Stack Developer &amp; 3D Artist
-                </motion.p>
-            </div>
-
-            <motion.button
-                type="button"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onComplete();
-                }}
-                className="absolute bottom-8 right-8 font-mono text-[10px] uppercase tracking-[0.3em] text-[var(--foreground-secondary)] hover:text-[var(--foreground)] transition-colors"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 1.2 }}
-            >
-                Skip <span aria-hidden="true">· Esc</span>
-            </motion.button>
-        </motion.div>
-    );
+            <div className="portfolio-loader-bottom"><span className="portfolio-loader-count" aria-hidden="true">{String(count).padStart(3, '0')}<small>%</small></span><span role="status">Preparing your experience</span></div>
+        </motion.div>}</AnimatePresence>
+    </>;
 };

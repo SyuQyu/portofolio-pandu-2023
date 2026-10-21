@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { KineticHeading } from '@/components/ui/KineticHeading';
 import { Sparkle } from '@/components/ui/Sparkle';
 import { EASE, staggerParent, staggerChild } from '@/lib/motion';
 
@@ -230,7 +229,6 @@ export const Experience = () => {
 
     return (
         <section id="experienceSection" className="relative py-20 md:py-28">
-            <KineticHeading text="Experience" />
 
             <div className="mx-auto max-w-6xl px-6 pt-12 md:pt-20">
                 {/* WORK */}
@@ -326,6 +324,7 @@ export const Experience = () => {
                                                         <span className="tabular-nums">{pos.period}</span>
                                                     </motion.p>
 
+                                                    {(pos.responsibilities?.length || pos.accomplishments?.length) ? <details className="experience-disclosure"><summary>Role details</summary>
                                                     {pos.responsibilities && (
                                                         <motion.div variants={staggerChild}>
                                                             <BulletList heading="Key Responsibilities" items={pos.responsibilities} />
@@ -336,6 +335,7 @@ export const Experience = () => {
                                                             <BulletList heading="Accomplishments" items={pos.accomplishments} />
                                                         </motion.div>
                                                     )}
+                                                    </details> : null}
                                                 </div>
                                             ))}
                                         </div>
