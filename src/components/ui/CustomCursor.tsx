@@ -1,58 +1,51 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 
-// Glow ring + dot that follow the pointer. Only mounts on fine-pointer devices,
-// and keeps the native cursor visible for accessibility.
+// A soft three-point wake trails the real pointer; touch keeps native behavior.
 export const CustomCursor = () => {
+    const reduced = useReducedMotion();
     const [enabled, setEnabled] = useState(false);
-    const [active, setActive] = useState(false);
-
-    const mx = useMotionValue(-100);
-    const my = useMotionValue(-100);
-    const rx = useSpring(mx, { stiffness: 250, damping: 22, mass: 0.6 });
-    const ry = useSpring(my, { stiffness: 250, damping: 22, mass: 0.6 });
-
+    const [visible, setVisible] = useState(false);
+    const [interactive, setInteractive] = useState(false);
+    const x = useMotionValue(-100), y = useMotionValue(-100);
+    const leadX = useSpring(x, { stiffness: 320, damping: 29, mass: .35 });
+    const leadY = useSpring(y, { stiffness: 320, damping: 29, mass: .35 });
+    const tailX = useSpring(x, { stiffness: 130, damping: 24, mass: .55 });
+    const tailY = useSpring(y, { stiffness: 130, damping: 24, mass: .55 });
+    const endX = useSpring(x, { stiffness: 75, damping: 22, mass: .7 });
+    const endY = useSpring(y, { stiffness: 75, damping: 22, mass: .7 });
     useEffect(() => {
-        if (!window.matchMedia('(pointer: fine)').matches) return;
-        setEnabled(true);
-
-        const move = (e: MouseEvent) => {
-            mx.set(e.clientX);
-            my.set(e.clientY);
+        const media = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const update = () => setEnabled(media.matches && !reduced);
+        update(); media.addEventListener('change', update);
+        if (reduced) return () => media.removeEventListener('change', update);
+        const move = (event: PointerEvent) => {
+            if (event.pointerType === 'touch') return;
+            x.set(event.clientX); y.set(event.clientY);
+            setVisible(!(event.target as Element).closest?.('input,textarea'));
         };
-        const over = (e: MouseEvent) => {
-            setActive(!!(e.target as Element).closest?.('a, button, [role="button"]'));
+        const over = (event: PointerEvent) => {
+            const target = event.target as Element;
+            setInteractive(!!target.closest?.('a,button,summary,[role="button"]'));
+            if (target.closest?.('input,textarea')) setVisible(false);
         };
-
-        window.addEventListener('mousemove', move, { passive: true });
-        window.addEventListener('mouseover', over, { passive: true });
+        const leave = () => setVisible(false);
+        window.addEventListener('pointermove', move, { passive: true });
+        window.addEventListener('pointerover', over, { passive: true });
+        document.addEventListener('pointerleave', leave);
+        window.addEventListener('blur', leave);
         return () => {
-            window.removeEventListener('mousemove', move);
-            window.removeEventListener('mouseover', over);
+            media.removeEventListener('change', update);
+            window.removeEventListener('pointermove', move); window.removeEventListener('pointerover', over);
+            document.removeEventListener('pointerleave', leave); window.removeEventListener('blur', leave);
         };
-    }, [mx, my]);
-
+    }, [reduced, x, y]);
     if (!enabled) return null;
-
-    return (
-        <>
-            <motion.div
-                aria-hidden
-                className="fixed top-0 left-0 z-[100] pointer-events-none w-9 h-9 rounded-full border border-[var(--foreground)]/40"
-                style={{ x: rx, y: ry, translateX: '-50%', translateY: '-50%' }}
-                animate={{
-                    scale: active ? 1.7 : 1,
-                    borderColor: active ? 'var(--signal)' : 'color-mix(in oklab, var(--foreground) 40%, transparent)',
-                }}
-                transition={{ duration: 0.2 }}
-            />
-            <motion.div
-                aria-hidden
-                className="fixed top-0 left-0 z-[100] pointer-events-none w-1.5 h-1.5 rounded-full bg-[var(--signal)]"
-                style={{ x: mx, y: my, translateX: '-50%', translateY: '-50%' }}
-            />
-        </>
-    );
+    return <div className="studio-pointer-wake" aria-hidden="true">
+        <motion.span className="studio-pointer-end" style={{ x: endX, y: endY }} animate={{ opacity: visible ? .16 : 0 }} />
+        <motion.span className="studio-pointer-tail" style={{ x: tailX, y: tailY }} animate={{ opacity: visible ? .25 : 0 }} />
+        <motion.span className="studio-pointer-lead" style={{ x: leadX, y: leadY }} animate={{ opacity: visible ? .7 : 0, scale: interactive ? 2.4 : 1 }} transition={{ duration: .25 }} />
+    </div>;
 };

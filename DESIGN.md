@@ -72,7 +72,17 @@ project plates drift subtly, and the mobile menu has a clipped reveal.
 The hero statement types character by character after the intro curtain exits,
 with a temporary cobalt caret and reserved line height. A fine cobalt orbit
 draws and turns in the left background with document scroll; it stays behind
-content and never receives pointer input. Both effects respect reduced motion.
+content and never receives pointer input. A broad upper-right curl, an asymmetric
+lower-right loop and a drawn ribbon vary the background across the document;
+their curves and rotation differ from the left spiral. No atom-like or nested
+rectangular ornaments. Fine pointers have
+a spring-driven three-point wake with expanded hover feedback. Sections settle
+from 95% scale into full-size compositions on entry; project dialogs portal to
+the body to escape these transforms. All effects respect reduced motion;
+touch devices omit the cursor wake and use cropped peripheral background forms.
+Theme changes use a synchronized 600ms viewport crossfade, including fixed
+navigation, with a temporary color-transition fallback and immediate reduced-motion
+switching. Avoid independent navbar/body color timing during snapshot transitions.
 Stop continuous rendering offscreen; reduced-motion users get a still scene
 with instant manual remix. Static owner-authored artwork is the
 fallback for unavailable WebGL. The owner-requested intro uses a graphite screen,

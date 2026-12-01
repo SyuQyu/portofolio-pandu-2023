@@ -6,6 +6,7 @@ import { ScrollProgress } from '@/components/ui/ScrollProgress';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { IntroLoader } from '@/components/loader/IntroLoader';
 import { ScrollOrbit } from '@/components/ui/ScrollOrbit';
+import { CustomCursor } from '@/components/ui/CustomCursor';
 
 const Footer = lazy(() => import('./layouts/footer/footer'));
 
@@ -14,6 +15,7 @@ export default function DefaultLayout({ children }: { children: ReactNode }) {
         <MotionConfig reducedMotion="user">
             <SmoothScroll>
                 <IntroLoader />
+                <CustomCursor />
                 <div id="portfolio-content">
                 <ScrollOrbit />
                 <ScrollProgress />

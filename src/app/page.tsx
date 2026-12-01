@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { Hero } from '@/components/sections/Hero';
 import { RobloxWorlds } from '@/components/sections/RobloxWorlds';
+import { SectionTransition } from '@/components/ui/SectionTransition';
 
 const About = dynamic(() => import('@/components/sections/About').then(mod => mod.About), {
   loading: () => <div className="min-h-[400px] flex justify-center items-center text-[var(--foreground-muted)] font-mono text-xs uppercase tracking-[0.2em]">Loading About...</div>,
@@ -34,12 +35,12 @@ export default function Home() {
     <>
       <Hero />
       <div className='flex flex-col w-full'>
-        <Projects />
-        <RobloxWorlds />
-        <Gallery3D />
-        <About />
-        <Experience />
-        <Contact />
+        <SectionTransition><Projects /></SectionTransition>
+        <SectionTransition><RobloxWorlds /></SectionTransition>
+        <SectionTransition><Gallery3D /></SectionTransition>
+        <SectionTransition><About /></SectionTransition>
+        <SectionTransition><Experience /></SectionTransition>
+        <SectionTransition><Contact /></SectionTransition>
       </div>
     </>
   );

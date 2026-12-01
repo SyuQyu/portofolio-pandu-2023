@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaGithub, FaExternalLinkAlt, FaTimes } from 'react-icons/fa';
@@ -13,9 +14,10 @@ interface Props {
     onClose: () => void;
 }
 
-// Detail view for a project. Rendered fixed (escapes the section's stacking /
-// overflow), with a backdrop, Esc-to-close, and scroll lock while open.
+// Portal keeps the fixed dialog above navigation and outside section transforms.
 export const ProjectModal = ({ project, onClose }: Props) => {
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
     useEffect(() => {
         if (!project) return;
         const onKey = (e: KeyboardEvent) => {
@@ -38,7 +40,8 @@ export const ProjectModal = ({ project, onClose }: Props) => {
               .join('  ·  ')
         : '';
 
-    return (
+    if (!mounted) return null;
+    return createPortal(
         <AnimatePresence>
             {project && (
                 <motion.div
@@ -174,5 +177,5 @@ export const ProjectModal = ({ project, onClose }: Props) => {
                 </motion.div>
             )}
         </AnimatePresence>
-    );
+    , document.body);
 };

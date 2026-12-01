@@ -37,6 +37,18 @@ interface Education {
 
 const WORK: Role[] = [
     {
+        // Title, dates and location supplied in the owner's LinkedIn screenshot.
+        company: 'eesel AI',
+        mono: 'e',
+        meta: 'Australia · Remote',
+        positions: [
+            {
+                role: 'Forward Deployed Engineer',
+                period: 'Sep 2025 to Present',
+            },
+        ],
+    },
+    {
         company: 'CrescentRating',
         logo: '/image/company/cr.jpg',
         positions: [
